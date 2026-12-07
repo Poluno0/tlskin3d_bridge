@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.skinbridge.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [],
+  "client": [
+    "PlayerInfoMixin",
+    "SleepPlayerBlockModelMixin",
+    "PlayerRendererHandMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
