@@ -1,9 +1,9 @@
 package dev.skinbridge.mixin;
 
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -15,11 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(targets = "net.minecraft.client.model.HumanoidModel", remap = false, priority = 1500)
 public abstract class HumanoidModelHatMixin {
-    @Shadow(aliases = {"f_102808_"}) public ModelPart head;
-    @Shadow(aliases = {"f_102809_"}) public ModelPart hat;
-
     @Inject(method = {"m_6973_", "setupAnim"}, at = @At("RETURN"), require = 0)
     private void sbr$syncHat(LivingEntity entity, float a, float b, float c, float d, float e, CallbackInfo ci) {
+        HumanoidModel<?> self = (HumanoidModel<?>) (Object) this;
+        ModelPart head = self.head;
+        ModelPart hat = self.hat;
         if (head != null && hat != null && hat != head) {
             hat.x = head.x; hat.y = head.y; hat.z = head.z;
             hat.xRot = head.xRot; hat.yRot = head.yRot; hat.zRot = head.zRot;

@@ -1,10 +1,10 @@
 package dev.skinbridge.mixin;
 
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -20,11 +20,6 @@ import java.lang.invoke.MethodType;
  */
 @Mixin(targets = "net.minecraft.client.model.HumanoidModel", remap = false, priority = 1400)
 public abstract class CampfirePoseMixin {
-    @Shadow(aliases = {"f_102808_"}) public ModelPart head;
-    @Shadow(aliases = {"f_102810_"}) public ModelPart body;
-    @Shadow(aliases = {"f_102811_"}) public ModelPart rightArm;
-    @Shadow(aliases = {"f_102812_"}) public ModelPart leftArm;
-    @Shadow(aliases = {"f_102814_"}) public ModelPart leftLeg;
 
     private static final float LEAN = 0.2f;          // небольшой наклон корпуса назад
     private static final float RIGHT_ARM_X = -0.85f; // правая рука к правому колену
@@ -59,6 +54,8 @@ public abstract class CampfirePoseMixin {
     @Inject(method = {"m_6973_", "setupAnim"}, at = @At("RETURN"), require = 0)
     private void sbr$campfirePose(LivingEntity entity, float a, float b, float c, float d, float e, CallbackInfo ci) {
         if (!atCampfire(entity)) return;
+        HumanoidModel<?> self = (HumanoidModel<?>) (Object) this;
+        ModelPart head = self.head, body = self.body, rightArm = self.rightArm, leftArm = self.leftArm, leftLeg = self.leftLeg;
         float cos = (float) Math.cos(LEAN), sin = (float) Math.sin(LEAN);
         body.xRot = -LEAN;
         body.y = 12.0f - 12.0f * cos;
