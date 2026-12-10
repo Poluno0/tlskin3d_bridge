@@ -98,3 +98,6 @@ Curios нужен, только если вы хотите хранить акс
 
 ## v1.2.8
 - Исправлено: миксины `CampfirePoseMixin` и `HumanoidModelHatMixin` не применялись ("Non-private field cannot be aliased"), поэтому поза и слой волос не работали. Поля HumanoidModel теперь читаются напрямую.
+
+## v1.2.9
+У костра мод ставит невидимый маркер (body.zRot = 0.0123) — по нему ресурспак Fresh Animations (EMF) пропускает свои анимации и оставляет позу Cinematic. Нужен обновлённый Poluno_animations_campfire.zip.

@@ -21,6 +21,7 @@ import java.lang.invoke.MethodType;
 @Mixin(targets = "net.minecraft.client.model.HumanoidModel", remap = false, priority = 1400)
 public abstract class CampfirePoseMixin {
 
+    private static final float CAMPFIRE_MARKER = 0.0123f;
     private static final float LEAN = 0.2f;          // небольшой наклон корпуса назад
     private static final float RIGHT_ARM_X = -0.85f; // правая рука к правому колену
     private static final float LEFT_ARM_X = -0.66f;  // левая рука на левое бедро
@@ -68,5 +69,8 @@ public abstract class CampfirePoseMixin {
         rightArm.xRot = RIGHT_ARM_X; rightArm.yRot = 0.0f; rightArm.zRot = 0.0f;
         leftArm.xRot = LEFT_ARM_X;   leftArm.yRot = 0.0f;  leftArm.zRot = 0.0f;
         leftLeg.xRot = LEFT_LEG_X;
+        // Маркер для ресурспака Fresh Animations (EMF): varb.campfire = abs(abs(body.rz)-0.0123)<0.0005.
+        // 0.0123 рад ~ 0.7 градуса, глазом не заметно.
+        body.zRot = CAMPFIRE_MARKER;
     }
 }
