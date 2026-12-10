@@ -1,0 +1,75 @@
+package dev.skinbridge.mixin;
+
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+
+/**
+ * Поза "сидит у костра" (Cinematic Interactions), вид от третьего лица:
+ * сидит, левая нога вытянута вперёд, правая согнута (колено вверх), правая рука лежит на правом колене,
+ * левая лежит на левой ноге. Ноги и сгиб колена рисует сам Cinematic, здесь переписываем корпус и руки.
+ */
+@Mixin(targets = "net.minecraft.client.model.HumanoidModel", remap = false, priority = 1400)
+public abstract class CampfirePoseMixin {
+    @Shadow(aliases = {"f_102808_"}) public ModelPart head;
+    @Shadow(aliases = {"f_102810_"}) public ModelPart body;
+    @Shadow(aliases = {"f_102811_"}) public ModelPart rightArm;
+    @Shadow(aliases = {"f_102812_"}) public ModelPart leftArm;
+    @Shadow(aliases = {"f_102814_"}) public ModelPart leftLeg;
+
+    private static final float LEAN = 0.2f;          // небольшой наклон корпуса назад
+    private static final float RIGHT_ARM_X = -0.85f; // правая рука к правому колену
+    private static final float LEFT_ARM_X = -0.66f;  // левая рука на левое бедро
+    private static final float LEFT_LEG_X = -1.5f;   // левая нога вытянута вперёд
+
+    private static MethodHandle AT_STATION;
+    private static boolean LOOKED_UP;
+
+    private static boolean atCampfire(LivingEntity e) {
+        if (!(e instanceof Player)) return false;
+        try {
+            if (!LOOKED_UP) {
+                LOOKED_UP = true;
+                Class<?> c = Class.forName("dev.dyslexic.cinematic.client.ClientPayloads");
+                for (var m : c.getDeclaredMethods()) {
+                    if (m.getName().equals("atStation") && m.getParameterCount() == 1) {
+                        m.setAccessible(true);
+                        AT_STATION = MethodHandles.lookup().unreflect(m);
+                    }
+                }
+            }
+            if (AT_STATION == null) return false;
+            Object kind = AT_STATION.invoke(e.getId());
+            return kind != null && "CAMPFIRE".equals(((Enum<?>) kind).name());
+        } catch (Throwable t) {
+            AT_STATION = null;
+            return false;
+        }
+    }
+
+    @Inject(method = {"m_6973_", "setupAnim"}, at = @At("RETURN"), require = 0)
+    private void sbr$campfirePose(LivingEntity entity, float a, float b, float c, float d, float e, CallbackInfo ci) {
+        if (!atCampfire(entity)) return;
+        float cos = (float) Math.cos(LEAN), sin = (float) Math.sin(LEAN);
+        body.xRot = -LEAN;
+        body.y = 12.0f - 12.0f * cos;
+        body.z = 12.0f * sin;
+        head.y = body.y;
+        head.z = body.z;
+        float ay = 12.0f - 10.0f * cos, az = 10.0f * sin;
+        rightArm.y = ay; rightArm.z = az;
+        leftArm.y = ay;  leftArm.z = az;
+        rightArm.xRot = RIGHT_ARM_X; rightArm.yRot = 0.0f; rightArm.zRot = 0.0f;
+        leftArm.xRot = LEFT_ARM_X;   leftArm.yRot = 0.0f;  leftArm.zRot = 0.0f;
+        leftLeg.xRot = LEFT_LEG_X;
+    }
+}

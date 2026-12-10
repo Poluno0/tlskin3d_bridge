@@ -8,6 +8,7 @@
     "PlayerInfoMixin",
     "SleepPlayerBlockModelMixin",
     "PlayerRendererHandMixin",
+    "CampfirePoseMixin",
     "HumanoidModelHatMixin"
   ],
   "injectors": {
