@@ -88,7 +88,7 @@ public final class SkinCopier {
 
     /** Диагностика: события жизненного цикла (до 60 строк за запуск). */
     public static void logEvent(String message) {
-        if (events < 150) {
+        if (Boolean.getBoolean("tlskin3dbridge.debug") && events < 150) { // по умолчанию тишина; включить: -Dtlskin3dbridge.debug=true
             events++;
             SkinBridgeMod.LOGGER.info("[event] {}", message);
         }
