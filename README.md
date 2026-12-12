@@ -113,3 +113,6 @@ Curios нужен, только если вы хотите хранить акс
 
 ## v1.2.13
 Временно: отладка костра включена всегда (отключить: `-Dtlskin3dbridge.noDebugCampfire=true`).
+
+## v1.2.14
+Отладка костра снова выключена по умолчанию (`-Dtlskin3dbridge.debugCampfire=true`). Метка CustomName = `sbrcampfire` остаётся (её читает ресурспак v5).
