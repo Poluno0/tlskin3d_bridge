@@ -21,7 +21,7 @@ import java.lang.invoke.MethodType;
 @Mixin(targets = "net.minecraft.client.model.HumanoidModel", remap = false, priority = 1400)
 public abstract class CampfirePoseMixin {
 
-    private static final boolean DEBUG = Boolean.getBoolean("tlskin3dbridge.debugCampfire");
+    private static final boolean DEBUG = !Boolean.getBoolean("tlskin3dbridge.noDebugCampfire");
     private static boolean LAST_AT;
     private static final String NBT_KEY = "sbrCampfire";
     private static final float CAMPFIRE_MARKER = 0.0123f;
