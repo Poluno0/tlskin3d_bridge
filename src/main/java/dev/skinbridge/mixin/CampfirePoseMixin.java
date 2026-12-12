@@ -21,6 +21,8 @@ import java.lang.invoke.MethodType;
 @Mixin(targets = "net.minecraft.client.model.HumanoidModel", remap = false, priority = 1400)
 public abstract class CampfirePoseMixin {
 
+    private static final boolean DEBUG = Boolean.getBoolean("tlskin3dbridge.debugCampfire");
+    private static boolean LAST_AT;
     private static final String NBT_KEY = "sbrCampfire";
     private static final float CAMPFIRE_MARKER = 0.0123f;
     private static final float LEAN = 0.2f;          // небольшой наклон корпуса назад
@@ -56,12 +58,25 @@ public abstract class CampfirePoseMixin {
     @Inject(method = {"m_6973_", "setupAnim"}, at = @At("RETURN"), require = 0)
     private void sbr$campfirePose(LivingEntity entity, float a, float b, float c, float d, float e, CallbackInfo ci) {
         boolean at = atCampfire(entity);
-        // Метка в данных сущности (клиентская копия): ресурспак читает её через nbt(ForgeData.sbrCampfire, ...)
+        // Метки для ресурспака Fresh Animations (EMF): ForgeData.sbrCampfire и CustomName (читаются через nbt(...))
         try {
             net.minecraft.nbt.CompoundTag pd = entity.getPersistentData();
-            if (at) { if (!pd.contains(NBT_KEY)) pd.putString(NBT_KEY, "yes"); }
-            else if (pd.contains(NBT_KEY)) pd.remove(NBT_KEY);
+            if (at) {
+                if (!pd.contains(NBT_KEY)) pd.putString(NBT_KEY, "yes");
+                if (entity.getCustomName() == null) entity.setCustomName(net.minecraft.network.chat.Component.literal("sbrcampfire"));
+            } else {
+                if (pd.contains(NBT_KEY)) pd.remove(NBT_KEY);
+                if (entity.getCustomName() != null && "sbrcampfire".equals(entity.getCustomName().getString())) entity.setCustomName(null);
+            }
         } catch (Throwable ignored) {}
+        if (DEBUG && entity instanceof Player && at != LAST_AT) {
+            LAST_AT = at;
+            dev.skinbridge.SkinBridgeMod.LOGGER.info("[campfire] entity {} at campfire = {}", entity.getId(), at);
+            try {
+                net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+                if (mc.player != null) mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("[SBR] campfire=" + at + " (id " + entity.getId() + ")"), true);
+            } catch (Throwable ignored) {}
+        }
         if (!at) return;
         HumanoidModel<?> self = (HumanoidModel<?>) (Object) this;
         ModelPart head = self.head, body = self.body, rightArm = self.rightArm, leftArm = self.leftArm, leftLeg = self.leftLeg;
