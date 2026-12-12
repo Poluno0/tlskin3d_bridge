@@ -21,6 +21,7 @@ import java.lang.invoke.MethodType;
 @Mixin(targets = "net.minecraft.client.model.HumanoidModel", remap = false, priority = 1400)
 public abstract class CampfirePoseMixin {
 
+    private static final String NBT_KEY = "sbrCampfire";
     private static final float CAMPFIRE_MARKER = 0.0123f;
     private static final float LEAN = 0.2f;          // небольшой наклон корпуса назад
     private static final float RIGHT_ARM_X = -0.85f; // правая рука к правому колену
@@ -54,7 +55,14 @@ public abstract class CampfirePoseMixin {
 
     @Inject(method = {"m_6973_", "setupAnim"}, at = @At("RETURN"), require = 0)
     private void sbr$campfirePose(LivingEntity entity, float a, float b, float c, float d, float e, CallbackInfo ci) {
-        if (!atCampfire(entity)) return;
+        boolean at = atCampfire(entity);
+        // Метка в данных сущности (клиентская копия): ресурспак читает её через nbt(ForgeData.sbrCampfire, ...)
+        try {
+            net.minecraft.nbt.CompoundTag pd = entity.getPersistentData();
+            if (at) { if (!pd.contains(NBT_KEY)) pd.putString(NBT_KEY, "yes"); }
+            else if (pd.contains(NBT_KEY)) pd.remove(NBT_KEY);
+        } catch (Throwable ignored) {}
+        if (!at) return;
         HumanoidModel<?> self = (HumanoidModel<?>) (Object) this;
         ModelPart head = self.head, body = self.body, rightArm = self.rightArm, leftArm = self.leftArm, leftLeg = self.leftLeg;
         float cos = (float) Math.cos(LEAN), sin = (float) Math.sin(LEAN);

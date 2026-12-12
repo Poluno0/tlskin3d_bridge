@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="tlskin3dbridge"
-version="1.2.10"
+version="1.2.11"
 displayName="TL Skin Cape - Skin Layers 3D Bridge"
 displayTest="MATCH_VERSION"
 description='''
