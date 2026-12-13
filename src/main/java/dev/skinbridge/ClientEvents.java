@@ -27,6 +27,15 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void onCommands(net.minecraftforge.client.event.RegisterClientCommandsEvent event) {
+        event.getDispatcher().register(net.minecraft.commands.Commands.literal("sbrdebug").executes(ctx -> {
+            dev.skinbridge.CampfireDebug.ON = !dev.skinbridge.CampfireDebug.ON;
+            ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("[SBR] campfire debug = " + dev.skinbridge.CampfireDebug.ON), false);
+            return 1;
+        }));
+    }
+
+    @SubscribeEvent
     public static void onTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END || ++counter % 10 != 0) {
             return;

@@ -21,7 +21,8 @@ import java.lang.invoke.MethodType;
 @Mixin(targets = "net.minecraft.client.model.HumanoidModel", remap = false, priority = 1400)
 public abstract class CampfirePoseMixin {
 
-    private static final boolean DEBUG = Boolean.getBoolean("tlskin3dbridge.debugCampfire");
+    private static boolean debug() { return dev.skinbridge.CampfireDebug.ON; }
+    private static boolean ERR_LOGGED;
     private static boolean LAST_AT;
     private static final String NBT_KEY = "sbrCampfire";
     private static final float CAMPFIRE_MARKER = 0.0123f;
@@ -31,13 +32,11 @@ public abstract class CampfirePoseMixin {
     private static final float LEFT_LEG_X = -1.5f;   // левая нога вытянута вперёд
 
     private static MethodHandle AT_STATION;
-    private static boolean LOOKED_UP;
 
     private static boolean atCampfire(LivingEntity e) {
         if (!(e instanceof Player)) return false;
         try {
-            if (!LOOKED_UP) {
-                LOOKED_UP = true;
+            if (AT_STATION == null) {
                 Class<?> c = Class.forName("dev.dyslexic.cinematic.client.ClientPayloads");
                 for (var m : c.getDeclaredMethods()) {
                     if (m.getName().equals("atStation") && m.getParameterCount() == 1) {
@@ -50,7 +49,11 @@ public abstract class CampfirePoseMixin {
             Object kind = AT_STATION.invoke(e.getId());
             return kind != null && "CAMPFIRE".equals(((Enum<?>) kind).name());
         } catch (Throwable t) {
-            AT_STATION = null;
+            // Раньше здесь обработчик сбрасывался навсегда; теперь одиночная ошибка (вход на сервер, смена мира) не отключает позу до перезапуска игры.
+            if (!ERR_LOGGED) {
+                ERR_LOGGED = true;
+                dev.skinbridge.SkinBridgeMod.LOGGER.warn("[campfire] atStation failed (will retry)", t);
+            }
             return false;
         }
     }
@@ -69,7 +72,7 @@ public abstract class CampfirePoseMixin {
                 if (entity.getCustomName() != null && "sbrcampfire".equals(entity.getCustomName().getString())) entity.setCustomName(null);
             }
         } catch (Throwable ignored) {}
-        if (DEBUG && entity instanceof Player && at != LAST_AT) {
+        if (debug() && entity instanceof Player && at != LAST_AT) {
             LAST_AT = at;
             dev.skinbridge.SkinBridgeMod.LOGGER.info("[campfire] entity {} at campfire = {}", entity.getId(), at);
             try {
