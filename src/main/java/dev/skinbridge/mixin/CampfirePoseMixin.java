@@ -39,7 +39,8 @@ public abstract class CampfirePoseMixin {
             if (AT_STATION == null) {
                 Class<?> c = Class.forName("dev.dyslexic.cinematic.client.ClientPayloads");
                 for (var m : c.getDeclaredMethods()) {
-                    if (m.getName().equals("atStation") && m.getParameterCount() == 1) {
+                    // В классе несколько методов atStation; нужен ровно atStation(int), порядок getDeclaredMethods не гарантирован.
+                    if (m.getName().equals("atStation") && m.getParameterCount() == 1 && m.getParameterTypes()[0] == int.class && m.getReturnType() != void.class) {
                         m.setAccessible(true);
                         AT_STATION = MethodHandles.lookup().unreflect(m);
                     }
